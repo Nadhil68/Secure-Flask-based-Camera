@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Activity Logs{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+    <div>
+      <h1 class="page-title">📋 Activity Logs</h1>
+      <p class="page-subtitle">{{ total }} total entries</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-ghost">← Dashboard</a>
+  </div>
+
+  <!-- Filters -->
+  <div class="card card-sm" style="margin-bottom:1.5rem">
+    <form method="GET" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end">
+      <div class="form-group" style="margin:0;flex:1;min-width:160px">
+        <label class="form-label">Filter by Action</label>
+        <select name="action" class="form-control">
+          <option value="">All Actions</option>
+          {% for a in actions %}
+          <option value="{{ a }}" {% if a == action_filter %}selected{% endif %}>{{ a }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">🔍 Filter</button>
+      {% if action_filter %}
+      <a href="{{ url_for('admin.logs') }}" class="btn btn-ghost">✕ Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- Search -->
+  <div style="margin-bottom:1rem">
+    <input type="text" id="log-search" class="form-control"
+           placeholder="🔍 Live search in logs…" style="max-width:400px">
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table id="log-table">
+        <thead>
+          <tr>
+            <th>Timestamp</th><th>User</th><th>Action</th>
+            <th>Media</th><th>IP Address</th><th>Device</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in entries %}
+          <tr>
+            <td class="td-muted" style="white-space:nowrap">{{ log['timestamp'][:19] if log['timestamp'] else '—' }}</td>
+            <td>{{ log['user_email'] or '<em style="color:var(--text-muted)">anon</em>'|safe }}</td>
+            <td>
+              <span class="badge
+                {% if log['action'] in ['upload','register'] %}badge-approved
+                {% elif log['action'] in ['share','share_access'] %}badge-user
+                {% elif log['action'] in ['admin_approve'] %}badge-admin
+                {% elif log['action'] in ['admin_deny','delete'] %}badge-denied
+                {% else %}badge-pending{% endif %}">
+                {{ log['action'] }}
+              </span>
+            </td>
+            <td class="td-muted">{{ log['media_id'] or '—' }}</td>
+            <td class="td-muted">{{ log['ip_address'] or '—' }}</td>
+            <td class="td-muted" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+                title="{{ log['user_agent'] or '' }}">
+              {{ (log['user_agent'] or '—')[:60] }}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:3rem">No log entries</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  {% if total_pages > 1 %}
+  <div class="pagination">
+    <a href="?page={{ page - 1 }}{% if action_filter %}&action={{ action_filter }}{% endif %}"
+       class="page-btn {% if page <= 1 %}disabled{% endif %}">← Prev</a>
+    {% for p in range(1, total_pages + 1) %}
+      {% if p <= 3 or p >= total_pages - 2 or (p >= page - 1 and p <= page + 1) %}
+        <a href="?page={{ p }}{% if action_filter %}&action={{ action_filter }}{% endif %}"
+           class="page-btn {% if p == page %}active{% endif %}">{{ p }}</a>
+      {% elif p == 4 or p == total_pages - 3 %}
+        <span style="color:var(--text-muted)">…</span>
+      {% endif %}
+    {% endfor %}
+    <a href="?page={{ page + 1 }}{% if action_filter %}&action={{ action_filter }}{% endif %}"
+       class="page-btn {% if page >= total_pages %}disabled{% endif %}">Next →</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}

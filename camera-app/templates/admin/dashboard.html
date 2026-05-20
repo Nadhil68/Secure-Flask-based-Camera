@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block head %}
+<style>
+  .pending-row { border-left: 3px solid var(--warning); }
+  .section-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  <div class="page-header">
+    <h1 class="page-title">⚙️ Admin Dashboard</h1>
+    <p class="page-subtitle">System overview and pending actions
+      <span id="last-updated" style="color:var(--text-muted);font-size:.8rem;margin-left:1rem"></span>
+    </p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid" style="margin-bottom:2rem">
+    <div class="stat-card">
+      <div class="stat-number indigo">{{ stats.total_users }}</div>
+      <div class="stat-label">👤 Total Users</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number green">{{ stats.total_media }}</div>
+      <div class="stat-label">🖼 Total Media</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number amber">{{ stats.pending_shares }}</div>
+      <div class="stat-label">⏳ Pending Shares</div>
+    </div>
+  </div>
+
+  <!-- Quick Nav -->
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:2rem">
+    <a href="{{ url_for('admin.logs') }}"   class="btn btn-ghost">📋 All Logs</a>
+    <a href="{{ url_for('admin.media') }}"  class="btn btn-ghost">🖼 All Media</a>
+    <a href="{{ url_for('admin.users') }}"  class="btn btn-ghost">👤 All Users</a>
+    <a href="{{ url_for('admin.shares') }}" class="btn btn-ghost">🔗 All Shares</a>
+  </div>
+
+  <!-- Pending Share Requests -->
+  {% if pending_shares %}
+  <div class="card" style="margin-bottom:2rem">
+    <div class="section-header">
+      <h2 style="font-weight:700;font-size:1.1rem">⏳ Pending Share Requests
+        <span class="badge badge-pending" style="margin-left:.5rem">{{ pending_shares|length }}</span>
+      </h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sender</th><th>File</th><th>Recipient</th><th>Requested</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in pending_shares %}
+          <tr class="pending-row">
+            <td>{{ s['sender_email'] }}</td>
+            <td>{{ s['original_name'] }}</td>
+            <td>{{ s['shared_to_email'] }}</td>
+            <td class="td-muted">{{ s['created_at'][:16] if s['created_at'] else '—' }}</td>
+            <td>
+              <div style="display:flex;gap:.5rem">
+                <a href="{{ url_for('share.admin_action', admin_token=s['admin_token'], action='approve') }}"
+                   class="btn btn-success" style="padding:.35rem .8rem;font-size:.8rem">✅ Approve</a>
+                <a href="{{ url_for('share.admin_action', admin_token=s['admin_token'], action='deny') }}"
+                   class="btn btn-danger" style="padding:.35rem .8rem;font-size:.8rem">❌ Deny</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Recent Logs -->
+  <div class="card">
+    <div class="section-header">
+      <h2 style="font-weight:700;font-size:1.1rem">📋 Recent Activity</h2>
+      <a href="{{ url_for('admin.logs') }}" class="btn btn-ghost" style="font-size:.8rem">View All →</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Time</th><th>User</th><th>Action</th><th>IP</th></tr>
+        </thead>
+        <tbody>
+          {% for log in recent_logs %}
+          <tr>
+            <td class="td-muted">{{ log['timestamp'][:16] if log['timestamp'] else '—' }}</td>
+            <td>{{ log['user_email'] or '—' }}</td>
+            <td>
+              <span class="badge
+                {% if log['action'] in ['upload','register'] %}badge-approved
+                {% elif log['action'] in ['share','share_access'] %}badge-user
+                {% elif log['action'] in ['admin_approve','admin_deny'] %}badge-admin
+                {% elif log['action'] == 'delete' %}badge-denied
+                {% else %}badge-pending{% endif %}">
+                {{ log['action'] }}
+              </span>
+            </td>
+            <td class="td-muted">{{ log['ip_address'] or '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:2rem">No logs yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}

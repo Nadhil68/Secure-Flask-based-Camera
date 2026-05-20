@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}404 — Not Found{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:center;min-height:70vh;text-align:center;padding:2rem">
+  <div>
+    <div style="font-size:6rem;margin-bottom:1rem">🔍</div>
+    <h1 style="font-size:4rem;font-weight:800;color:var(--accent-hv);margin-bottom:.5rem">404</h1>
+    <h2 style="font-weight:600;margin-bottom:.75rem">Page Not Found</h2>
+    <p style="color:var(--text-secondary);max-width:420px;margin:0 auto 1.5rem">
+      The page or resource you're looking for doesn't exist or has been moved.
+    </p>
+    <a href="{{ url_for('gallery.gallery') if session.user_id else url_for('auth.login') }}"
+       class="btn btn-primary">← Go Home</a>
+  </div>
+</div>
+{% endblock %}

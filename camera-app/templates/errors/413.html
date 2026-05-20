@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}413 — File Too Large{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:center;min-height:70vh;text-align:center;padding:2rem">
+  <div>
+    <div style="font-size:6rem;margin-bottom:1rem">📦</div>
+    <h1 style="font-size:4rem;font-weight:800;color:var(--danger);margin-bottom:.5rem">413</h1>
+    <h2 style="font-weight:600;margin-bottom:.75rem">File Too Large</h2>
+    <p style="color:var(--text-secondary);max-width:420px;margin:0 auto 1.5rem">
+      The file you uploaded exceeds the 500 MB limit. Please use a smaller file.
+    </p>
+    <a href="{{ url_for('camera.camera') }}" class="btn btn-primary">← Back to Camera</a>
+  </div>
+</div>
+{% endblock %}

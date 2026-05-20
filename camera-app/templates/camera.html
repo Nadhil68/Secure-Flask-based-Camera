@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Camera{% endblock %}
+{% block head %}
+<style>
+  .camera-layout { display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; }
+  @media(max-width:900px){ .camera-layout { grid-template-columns:1fr; } }
+  #preview-wrap { margin-top:1rem; border-radius:var(--radius-md); overflow:hidden; }
+  #save-section { display:flex; gap:.75rem; margin-top:1rem; flex-wrap:wrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  <div class="page-header">
+    <h1 class="page-title">📸 Camera</h1>
+    <p class="page-subtitle">Capture photos and videos — all media is invisibly watermarked on save.</p>
+  </div>
+
+  <div class="camera-layout">
+    <!-- Camera Feed -->
+    <div>
+      <div class="card" style="padding:1.25rem">
+        <div id="status-msg" class="status-badge status-info">Click "Start Camera" to begin</div>
+
+        <!-- Mode Toggle -->
+        <div style="display:flex;gap:.5rem;margin-bottom:1rem" id="mode-row">
+          <button class="mode-btn active" id="mode-photo">📷 Photo</button>
+          <button class="mode-btn" id="mode-video">🎥 Video</button>
+        </div>
+
+        <!-- Video Element -->
+        <div class="camera-wrap">
+          <video id="camera-preview" autoplay playsinline muted></video>
+          <div class="camera-overlay"></div>
+        </div>
+        <canvas id="snapshot-canvas"></canvas>
+
+        <!-- Controls -->
+        <div class="camera-controls" style="margin-top:1rem">
+          <button class="btn btn-primary btn-lg" id="start-btn">▶ Start Camera</button>
+
+          <div id="controls" class="hidden" style="display:contents">
+            <div id="photo-controls" style="display:flex;gap:.75rem;flex-wrap:wrap">
+              <button class="btn btn-success" id="capture-btn">📸 Capture</button>
+            </div>
+            <div id="video-controls" class="hidden" style="display:flex;gap:.75rem;flex-wrap:wrap">
+              <button class="btn btn-danger" id="record-btn">⏺ Record</button>
+              <button class="btn btn-warning hidden" id="stop-btn">⏹ Stop</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div id="preview-wrap" class="hidden"></div>
+
+        <!-- Save Controls -->
+        <div id="save-section" class="hidden">
+          <button class="btn btn-primary" id="save-btn">💾 Save &amp; Watermark</button>
+          <button class="btn btn-ghost" id="discard-btn">🗑 Discard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Panel -->
+    <div>
+      <div class="card">
+        <h3 style="font-weight:700;margin-bottom:1rem;color:var(--accent-hv)">🔐 How it Works</h3>
+        <div style="display:flex;flex-direction:column;gap:.875rem;font-size:.875rem;color:var(--text-secondary)">
+          <div style="display:flex;gap:.75rem">
+            <span style="font-size:1.2rem">1️⃣</span>
+            <p>Capture a photo or record a video using your device camera.</p>
+          </div>
+          <div style="display:flex;gap:.75rem">
+            <span style="font-size:1.2rem">2️⃣</span>
+            <p>Preview before saving. Discard if not satisfied.</p>
+          </div>
+          <div style="display:flex;gap:.75rem">
+            <span style="font-size:1.2rem">3️⃣</span>
+            <p>On save, an <strong>invisible watermark</strong> (your ID + timestamp) is embedded into the file.</p>
+          </div>
+          <div style="display:flex;gap:.75rem">
+            <span style="font-size:1.2rem">4️⃣</span>
+            <p>Media is stored securely on the server — not publicly accessible.</p>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="watermark-notice">
+          <span>⚠️</span>
+          <div>
+            <strong>Limitation:</strong> Watermarking provides <em>traceability</em>, not copy-prevention.
+            Screenshots and screen recordings cannot be stopped. This system enables accountability.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/camera.js') }}"></script>{% endblock %}

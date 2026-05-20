@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}All Media — Admin{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+    <div>
+      <h1 class="page-title">🖼 All Media</h1>
+      <p class="page-subtitle">{{ media_list|length }} file{{ 's' if media_list|length != 1 }}</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-ghost">← Dashboard</a>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>File</th><th>Owner</th><th>Type</th><th>Size</th><th>Watermarked</th><th>Uploaded</th></tr>
+        </thead>
+        <tbody>
+          {% for m in media_list %}
+          <tr>
+            <td class="td-muted">{{ m['id'] }}</td>
+            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+                title="{{ m['filename'] }}">{{ m['original_name'] or m['filename'] }}</td>
+            <td>{{ m['owner_email'] }}</td>
+            <td><span class="badge badge-{{ m['media_type'] }}">{{ m['media_type'] }}</span></td>
+            <td class="td-muted">{{ (m['file_size']/1024)|int }} KB</td>
+            <td>
+              {% if m['watermark_data'] %}
+              <span class="badge badge-approved">✅ Yes</span>
+              {% else %}
+              <span class="badge badge-denied">❌ No</span>
+              {% endif %}
+            </td>
+            <td class="td-muted">{{ m['created_at'][:16] if m['created_at'] else '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:3rem">No media uploaded yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

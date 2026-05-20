@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Gallery{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+    <div>
+      <h1 class="page-title">🖼 My Gallery</h1>
+      <p class="page-subtitle">{{ items|length }} item{{ 's' if items|length != 1 }}</p>
+    </div>
+    <a href="{{ url_for('camera.camera') }}" class="btn btn-primary">📷 New Capture</a>
+  </div>
+
+  {% if items %}
+  <div class="gallery-grid">
+    {% for item in items %}
+    {% set m = item.media %}
+    <div class="media-card" id="media-card-{{ m['id'] }}">
+      <div class="media-thumb-wrap">
+        {% if m['media_type'] == 'image' %}
+        <img src="{{ url_for('gallery.serve_media', filename=m['filename']) }}"
+             alt="{{ m['original_name'] }}"
+             class="media-thumb"
+             data-src="{{ url_for('gallery.serve_media', filename=m['filename']) }}"
+             data-type="image" loading="lazy">
+        {% else %}
+        <video class="media-thumb"
+               data-src="{{ url_for('gallery.serve_media', filename=m['filename']) }}"
+               data-type="video" preload="metadata">
+          <source src="{{ url_for('gallery.serve_media', filename=m['filename']) }}">
+        </video>
+        {% endif %}
+        <span class="media-type-badge">{{ m['media_type'] }}</span>
+      </div>
+      <div class="media-info">
+        <div class="media-name" title="{{ m['original_name'] }}">{{ m['original_name'] }}</div>
+        <div class="media-meta">
+          {{ m['created_at'][:16] if m['created_at'] else '—' }}
+          · {{ (m['file_size'] / 1024)|int }} KB
+          {% if item.share_count %} · {{ item.share_count }} share{{ 's' if item.share_count != 1 }}{% endif %}
+        </div>
+        <div class="media-actions">
+          <a href="{{ url_for('share.create', media_id=m['id']) }}"
+             class="btn btn-ghost btn-icon" title="Share" style="font-size:.9rem">🔗</a>
+          <button class="btn btn-ghost btn-icon delete-btn" data-id="{{ m['id'] }}" title="Delete">🗑</button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state card">
+    <div class="empty-icon">📂</div>
+    <div class="empty-text">No media yet</div>
+    <p>Head to the <a href="{{ url_for('camera.camera') }}">Camera page</a> to capture your first photo or video.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" class="hidden">
+  <button id="lb-close">✕</button>
+  <div id="lb-content"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/gallery.js') }}?v=1.1"></script>{% endblock %}

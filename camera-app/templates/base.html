@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Secure Camera & Media Control System — capture, watermark, and share media securely.">
+  <title>{% block title %}SecureCam{% endblock %} | SecureCam</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📷</text></svg>">
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+{% if session.user_id %}
+<nav class="navbar">
+  <a href="{{ url_for('gallery.gallery') }}" class="navbar-brand">
+    <span>📷</span> SecureCam
+  </a>
+  <div class="nav-links">
+    <a href="{{ url_for('camera.camera') }}"  class="nav-link {% if request.endpoint == 'camera.camera' %}active{% endif %}">📸 Camera</a>
+    <a href="{{ url_for('gallery.gallery') }}" class="nav-link {% if request.endpoint == 'gallery.gallery' %}active{% endif %}">🖼 Gallery</a>
+    <a href="{{ url_for('gallery.verify') }}"  class="nav-link {% if request.endpoint == 'gallery.verify' %}active{% endif %}">🔍 Verify</a>
+    {% if session.role == 'admin' %}
+    <a href="{{ url_for('admin.dashboard') }}" class="nav-link admin-link {% if 'admin' in request.endpoint %}active{% endif %}">⚙️ Admin</a>
+    {% endif %}
+    <a href="{{ url_for('auth.logout') }}" class="nav-link">🚪 Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-container">
+    {% for category, msg in messages %}
+    <div class="alert alert-{{ category }}">
+      {% if category == 'success' %}✅{% elif category == 'error' %}❌{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+      {{ msg }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<div id="toast-container"></div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

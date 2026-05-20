@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}All Shares — Admin{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+    <div>
+      <h1 class="page-title">🔗 All Shares</h1>
+      <p class="page-subtitle">{{ shares|length }} share record{{ 's' if shares|length != 1 }}</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-ghost">← Dashboard</a>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>File</th><th>From</th><th>To</th><th>Status</th><th>Views</th><th>Expires</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for s in shares %}
+          <tr>
+            <td class="td-muted">{{ s['id'] }}</td>
+            <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ s['original_name'] }}</td>
+            <td>{{ s['sender_email'] }}</td>
+            <td>{{ s['shared_to_email'] }}</td>
+            <td>
+              {% if s['admin_approved'] == 0 %}
+              <span class="badge badge-pending">Pending</span>
+              {% elif s['admin_approved'] == 1 %}
+              <span class="badge badge-approved">Approved</span>
+              {% else %}
+              <span class="badge badge-denied">Denied</span>
+              {% endif %}
+            </td>
+            <td class="td-muted">{{ s['access_count'] }}</td>
+            <td class="td-muted">{{ s['expiry'][:16] if s['expiry'] else '—' }}</td>
+            <td>
+              {% if s['admin_approved'] == 0 and s['admin_token'] %}
+              <div style="display:flex;gap:.4rem">
+                <a href="{{ url_for('share.admin_action', admin_token=s['admin_token'], action='approve') }}"
+                   class="btn btn-success" style="padding:.3rem .7rem;font-size:.75rem">✅</a>
+                <a href="{{ url_for('share.admin_action', admin_token=s['admin_token'], action='deny') }}"
+                   class="btn btn-danger" style="padding:.3rem .7rem;font-size:.75rem">❌</a>
+              </div>
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:3rem">No share records</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

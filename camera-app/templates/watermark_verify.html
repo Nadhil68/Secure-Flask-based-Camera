@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Watermark Verification{% endblock %}
+
+{% block content %}
+<div class="page-container" style="max-width:680px">
+  <div class="page-header">
+    <h1 class="page-title">🔍 Watermark Verification</h1>
+    <p class="page-subtitle">Upload an image or video to extract its embedded watermark.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:1.5rem">
+    <form method="POST" enctype="multipart/form-data">
+      <div class="form-group">
+        <label for="file" class="form-label">Select File (image or video)</label>
+        <input type="file" id="file" name="file" class="form-control"
+               accept="image/*,video/mp4,video/webm" required>
+      </div>
+      <div class="watermark-notice" style="margin-bottom:1.25rem">
+        <span>ℹ️</span>
+        <div style="font-size:.82rem">
+          Only files originally captured and saved through SecureCam will contain a verifiable watermark.
+          Re-encoded or screenshot images will not have a detectable watermark.
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">🔎 Extract Watermark</button>
+    </form>
+  </div>
+
+  {% if result is not none %}
+  <div class="card">
+    <h3 style="font-weight:700;margin-bottom:1rem">
+      {% if result is mapping %}✅ Watermark Found{% else %}❌ Result{% endif %}
+    </h3>
+
+    {% if result is mapping %}
+    <div style="display:flex;flex-direction:column;gap:.75rem">
+      {% for key, val in result.items() %}
+      <div style="display:flex;gap:1rem;padding:.75rem;background:rgba(255,255,255,0.03);border-radius:var(--radius-sm);border:1px solid var(--border)">
+        <span style="color:var(--text-muted);font-size:.85rem;min-width:120px;font-weight:500">{{ key }}</span>
+        <span style="color:var(--text-primary);font-size:.85rem;word-break:break-all">{{ val }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="watermark-notice" style="margin-top:1.25rem">
+      <span>✅</span>
+      <div style="font-size:.82rem">
+        Watermark extracted successfully. This file can be traced back to the user and timestamp above.
+      </div>
+    </div>
+    {% else %}
+    <p style="color:var(--text-secondary)">{{ result }}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

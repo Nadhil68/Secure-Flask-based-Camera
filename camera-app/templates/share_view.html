@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Shared Media{% endblock %}
+
+{% block content %}
+<div class="page-container" style="max-width:800px">
+  <div class="page-header">
+    <h1 class="page-title">🔗 Shared Media</h1>
+    <p class="page-subtitle">You have been granted temporary access to this file.</p>
+  </div>
+
+  <div class="card">
+    <div class="share-media-wrap" style="margin-bottom:1.25rem">
+      {% if media['media_type'] == 'image' %}
+      <img src="{{ media_url }}" alt="{{ media['original_name'] }}"
+           style="width:100%;border-radius:var(--radius-md)">
+      {% else %}
+      <video src="{{ media_url }}" controls style="width:100%;border-radius:var(--radius-md)"></video>
+      {% endif %}
+    </div>
+
+    <div style="margin-bottom:1rem">
+      <div style="font-weight:600;font-size:1.1rem">{{ media['original_name'] }}</div>
+      <div style="color:var(--text-muted);font-size:.85rem;margin-top:.25rem">
+        Accessed via secure share link ·
+        Expires {{ share['expiry'][:16] if share['expiry'] else '—' }} UTC ·
+        Viewed {{ share['access_count'] }} time{{ 's' if share['access_count'] != 1 }}
+      </div>
+    </div>
+
+    <div class="watermark-notice">
+      <span>⚠️</span>
+      <div style="font-size:.82rem">
+        <strong>Notice:</strong> This media contains an invisible watermark tied to the original owner.
+        Your access has been logged (IP address, timestamp, device). Redistribution is traceable.
+        You may not share this link further.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
